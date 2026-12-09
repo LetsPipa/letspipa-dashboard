@@ -240,7 +240,30 @@ function apiPost(action, payload) {
   if (DEMO) return new Promise(function (res) { setTimeout(function () { res(demoPost(payload)); }, action === 'lerNota' ? 900 : 150); });
   return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
     .then(function (r) { return r.json(); })
-    .then(function (j) { if (!j.ok) throw new Error(j.error || 'Erro ao salvar'); if (j.data) setDB(j.data); return j.result; });
+    .then(function (j) { if (!j.ok) throw new Error(j.error || 'Erro ao salvar'); if (j.data) setDB(j.data); else if (j.changes) applyChanges(j.changes); return j.result; });
+}
+function applyChanges(c) {
+  var db = S.db;
+  (c.produtos || []).forEach(function (p) {
+    var cur = null;
+    db.produtos.forEach(function (x) { if (x.id === p.id) cur = x; });
+    if (cur) Object.keys(p).forEach(function (k) { cur[k] = p[k]; }); else db.produtos.push(p);
+  });
+  ['notas', 'itens', 'movs', 'inv'].forEach(function (k) { (c[k] || []).forEach(function (r) { db[k].push(r); }); });
+  if (c.cancel) {
+    var x = c.cancel, mark = function (r) { r.status = 'CANCELADO'; r.cancelado_por = x.por; r.cancelado_em = x.em; };
+    if (x.alvo === 'NOTA') {
+      db.notas.forEach(function (r) { if (String(r.id) === String(x.id)) mark(r); });
+      db.itens.forEach(function (r) { if (String(r.nota_id) === String(x.id)) r.status = 'CANCELADO'; });
+    } else if (x.alvo === 'LOTE') {
+      db.movs.forEach(function (r) { if (String(r.lote_id) === String(x.id)) mark(r); });
+    } else {
+      db.movs.forEach(function (r) { if (String(r.id) === String(x.id)) mark(r); });
+    }
+  }
+  S.idx = {};
+  db.produtos.forEach(function (p) { S.idx[p.id] = p; });
+  S.calc = compute(); S.lm = locMatrix();
 }
 function setDB(d) {
   d.produtos = d.produtos || []; d.notas = d.notas || []; d.itens = d.itens || []; d.movs = d.movs || []; d.inv = d.inv || []; d.config = d.config || {};
