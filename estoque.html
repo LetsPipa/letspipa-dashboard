@@ -610,13 +610,21 @@ function notasListHTML() {
     if (S.notaOpen[n.id]) {
       its.forEach(function (i) {
         var p = S.idx[i.produto_id];
-        h += '<tr class="sub"><td></td><td colspan="2">' + esc(i.produto) + (i.descricao_nf ? '<small>NF: ' + esc(i.descricao_nf) + '</small>' : '') + '</td><td colspan="2">' + nf(num(i.caixas)) + ' cx × ' + nf(num(i.un_por_caixa)) + (num(i.unidades_avulsas) ? ' + ' + nf(num(i.unidades_avulsas)) + ' av.' : '') + '</td>' +
+        h += '<tr class="sub"><td></td><td colspan="2">' + esc(i.produto) + (i.descricao_nf ? '<small>NF: ' + esc(i.descricao_nf) + '</small>' : '') + '</td><td colspan="2">' + qtdTxt(i) + '</td>' +
           '<td class="n">Rec. ' + nf(num(i.qtd_recebida)) + '<small>NF ' + nf(num(i.qtd_nf)) + (i.qtd_pedida !== '' ? ' · Ped. ' + nf(num(i.qtd_pedida)) : '') + '</small></td>' +
           '<td class="n">' + brl(num(i.valor_total)) + '<small>' + brl(num(i.valor_unit)) + '/un</small></td><td colspan="3">' + (p ? litros(num(i.qtd_recebida), p) : '') + '</td></tr>';
       });
     }
   });
   return h + '</tbody></table>';
+}
+
+// "2 cx × 12 + 3 av." · sem caixa mostra só "144 av."
+function qtdTxt(i) {
+  var cx = num(i.caixas), av = num(i.unidades_avulsas), t = [];
+  if (cx) t.push(nf(cx) + ' cx × ' + nf(num(i.un_por_caixa)));
+  if (av || !cx) t.push(nf(av) + ' av.');
+  return t.join(' + ');
 }
 
 /* ---------------------------- LEITURA POR FOTO ---------------------------- */
