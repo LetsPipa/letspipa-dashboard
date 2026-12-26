@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Let's Pipa · Soft Opening do Solana</title>
+<meta name="description" content="Retire aqui seu convite para o Soft Opening do Solana.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f1e8;--ink:#14213d;--mut:#6b7280;--line:#e6dfd1;--acc:#e76f51;--ok:#2a9d8f;--crit:#b02f2f}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:var(--ink);color:var(--ink);display:flex;flex-direction:column;min-height:100%}
+.top{color:#fff;text-align:center;padding:40px 20px 28px}
+.brand{font-family:Fraunces,Georgia,serif;font-size:28px;line-height:1}
+.brand small{display:block;font-family:Inter,sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;opacity:.6;margin-top:8px}
+.wrap{flex:1;background:var(--bg);border-radius:24px 24px 0 0;padding:32px 20px calc(32px + env(safe-area-inset-bottom))}
+.card{max-width:440px;margin:0 auto}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:26px;line-height:1.25;margin:0 0 22px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:8px}
+input[type=email]{width:100%;font:inherit;font-size:17px;padding:15px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+input[type=email]:focus{outline:2px solid var(--acc);outline-offset:-1px;border-color:transparent}
+button{width:100%;margin-top:14px;font:inherit;font-size:17px;font-weight:600;border:0;border-radius:12px;padding:15px;background:var(--acc);color:#fff;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+.err{color:var(--crit);font-size:14px;margin-top:10px;min-height:20px}
+.hp{position:absolute;left:-5000px;width:1px;height:1px;overflow:hidden}
+.done{text-align:center;padding-top:10px}
+.done .ic{width:68px;height:68px;border-radius:50%;background:#e3f4f1;color:var(--ok);font-size:36px;line-height:68px;margin:0 auto 16px}
+.done p{color:var(--mut);font-size:15px;line-height:1.5;margin:8px 0 0}
+.done b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">Let's Pipa<small>Soft Opening · Solana</small></div></div>
+<div class="wrap"><div class="card" id="box">
+  <form id="f" novalidate>
+    <h1>Retire aqui seu convite para o Soft Opening do Solana:</h1>
+    <label for="email">E-mail</label>
+    <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder="seuemail@exemplo.com" required>
+    <div class="hp" aria-hidden="true"><input type="text" id="site" tabindex="-1" autocomplete="off"></div>
+    <button type="submit" id="btn">Retirar convite</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+</div></div>
+
+<script>
+/* URL /exec do Apps Script da planilha do Solana. Vazio = modo demonstração (não grava nada). */
+var API_URL = '';
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+$('f').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var email = $('email').value.trim().toLowerCase();
+  $('err').textContent = '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { $('err').textContent = 'Confira o e-mail digitado.'; $('email').focus(); return; }
+  if ($('site').value) { feito(email, false); return; }
+  $('btn').disabled = true; $('btn').textContent = 'Enviando…';
+  var req = API_URL
+    ? fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ email: email, origem: location.search.replace(/^\?/, '') }) })
+        .then(function (r) { return r.json(); })
+    : new Promise(function (res) { setTimeout(function () { res({ ok: true, repetido: false }); }, 600); });
+  req.then(function (j) {
+    if (!j.ok) throw new Error(j.error || 'erro');
+    feito(email, j.repetido);
+  }).catch(function (e) {
+    $('btn').disabled = false; $('btn').textContent = 'Retirar convite';
+    $('err').textContent = e && e.message && e.message !== 'erro' && e.message.indexOf('fetch') < 0 ? e.message : 'Não consegui enviar. Confira a internet e tente de novo.';
+  });
+});
+
+function feito(email, repetido) {
+  $('box').innerHTML = '<div class="done"><div class="ic">✓</div><h1 style="margin-bottom:6px">' + (repetido ? 'Você já está na lista!' : 'Convite retirado!') + '</h1>' +
+    '<p>O e-mail <b>' + esc(email) + '</b> está na lista do Soft Opening do Solana.</p></div>';
+}
+</script>
+</body>
+</html>
