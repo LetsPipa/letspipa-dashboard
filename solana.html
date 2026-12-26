@@ -46,7 +46,7 @@ button:disabled{opacity:.55;cursor:default}
 
 <script>
 /* URL /exec do Apps Script da planilha do Solana. Vazio = modo demonstração (não grava nada). */
-var API_URL = '';
+var API_URL = 'https://script.google.com/macros/s/AKfycbyGnBkowc0XfOyu1BD1zPgaTKIPOo5IxO5kWO8vesfxXPuxD9WOAMvOcZMunkKJSD7kTg/exec';
 
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
